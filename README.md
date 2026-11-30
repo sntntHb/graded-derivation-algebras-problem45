@@ -1,5 +1,10 @@
 # Graded Associative Algebras for a Degree-`-1` Derivation (`ARXM-30092`, Problem 45)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24692284.svg)](https://doi.org/10.5281/zenodo.24692284)
+
+- **Zenodo Archive (v1.0.0):** [https://doi.org/10.5281/zenodo.24692284](https://doi.org/10.5281/zenodo.24692284) ([Record 24692284](https://zenodo.org/records/24692284))
+- **Concept DOI (all versions):** [https://doi.org/10.5281/zenodo.24692283](https://doi.org/10.5281/zenodo.24692283)
+
 A **pure Lean 4 (`v4.36.0`) core, machine-checked resolution** of **Problem 45** from Dale R. Worley's *On the combinatorics of tableaux — A notebook of open problems* (`arXiv:2509.25446v3`, attributed to S. Fomin 1994, Sec. 2.3):
 
 > Given a graded vector space $V = \bigoplus_{i=0}^\infty V_i$ and a degree-`-1` linear operator $D$ ($D(V_0) = \{0\}$, $D(V_{i+1}) \subseteq V_i$), is it always possible to define a graded unital associative algebra product on $V$ for which $D$ is a derivation?
