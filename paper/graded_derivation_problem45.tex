@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Graded Associative Algebras for a Degree-$-1$ Derivation:\\
+Complete Classification and Resolution of Worley's Problem 45 in Lean 4}
+\author{sntntHb}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Problem~45 of Dale~R.~Worley's notebook \emph{On the combinatorics of tableaux---A notebook of open problems} (\texttt{arXiv:2509.25446v3}, attributed to S.~Fomin, 1994, Sec.~2.3) asks whether, given an $\mathbb{N}$-graded $K$-vector space $V = \bigoplus_{n \ge 0} V_n$ and a degree-$-1$ linear operator $D = (D_n : V_{n+1} \to V_n)_{n \ge 0}$, it is always possible to equip $V$ with a graded unital associative algebra product for which $D$ is a derivation.
+
+We prove that the answer is \textbf{no in general}, and establish a complete necessary-and-sufficient classification. Over any field $K$ with $2 \neq 0$, the truncated space $V_0 = K$, $V_1 = K$, $V_{n+2} = \{0\}$ with $D_0 = \mathrm{id}_K$ admits no graded unital bilinear product making $D$ a derivation---even without associativity or commutativity. Conversely, over any field $K$ of characteristic $0$ with $V_0 \neq \{0\}$, a graded unital (equivalently associative, equivalently commutative and associative) algebra structure with derivation $D$ exists if and only if either $D_0 : V_1 \to V_0$ is not surjective or $D_n : V_{n+1} \to V_n$ is surjective for every $n \ge 0$ (while if $V_0 = \{0\}$ and $V \neq \{0\}$, no unital graded product exists because any two-sided identity must lie in $V_0$). In both positive branches we construct explicit commutative, associative products (via divided-power structures realizing Fomin's relation $DU - UD = \mathrm{id}_V$ in the globally surjective case), and over characteristic~$2$ we verify that $K[x]/(x^2)$ yields a positive instance on the truncated counterexample. All theorems are formally verified in pure Lean~4 (\texttt{v4.36.0}) core with zero external imports, zero \texttt{sorry}, and only standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Introduction and Problem Statement}
+
+In Problem~45 of~\cite{Worley2026} (motivated by Fomin's theory of dual graded graphs~\cite{Fomin1994}), one considers an $\mathbb{N}$-graded vector space $V = \bigoplus_{n=0}^{\infty} V_n$ over a field $K$ equipped with a graded linear operator $D$ of degree $-1$, i.e., $D(V_0) = \{0\}$ and linear maps $D_n : V_{n+1} \to V_n$ for all $n \ge 0$ (written $D(V_{i+1}) \subset D(V_{i-1})$ by a typographical slip in~\cite{Worley2026}). The question asks whether there always exists a graded bilinear product $M : V \times V \to V$ ($M(V_i, V_j) \subseteq V_{i+j}$) with a two-sided identity $e$ turning $V$ into an associative graded algebra for which $D$ satisfies the Leibniz rule $D(M(a,b)) = M(D(a), b) + M(a, D(b))$.
+
+We resolve this problem completely.
+
+\section{Obstructions and Complete Classification}
+
+\begin{proposition}[Degree-$0$ Unit; \texttt{identity\_in\_deg\_zero}, \texttt{no\_unital\_of\_zero\_deg0}]
+Let $M$ be any graded bilinear product on $V$ with two-sided identity $e \in V$. Then $e \in V_0$. In particular, if $V_0 = \{0\}$ and $V \neq \{0\}$, no graded unital product exists.
+\end{proposition}
+
+\begin{theorem}[Counterexample for $2 \neq 0$; \texttt{exists\_counterexample\_not\_char\_two}]\label{thm:counterexample}
+Let $K$ be any field with $2 \neq 0$ in $K$. Consider $V_0 = K$, $V_1 = K$, $V_{n+2} = \{0\}$ for all $n \ge 0$, with $D_0 = \mathrm{id}_K$ and $D_{n+1} = 0$. Then $V$ admits \emph{no} graded bilinear product $M$ (even non-associative and non-commutative) with a two-sided identity for which $D$ is a derivation.
+\end{theorem}
+
+\begin{proof}
+Suppose $e$ is a two-sided identity. By Proposition~1, $e \in V_0 \setminus \{0\}$. Set $u \in V_1$ to be the preimage of $e$ under $D_0 = \mathrm{id}_K$, so $D(u) = e$. Because $M$ is graded, $M(u, u) \in V_2 = \{0\}$, hence $D(M(u, u)) = 0$. On the other hand, the derivation identity gives
+\[
+0 = D(M(u, u)) = M(D(u), u) + M(u, D(u)) = M(e, u) + M(u, e) = 2u.
+\]
+Since $u \neq 0$ and $2 \neq 0$ in $K$, this is a contradiction.
+\end{proof}
+
+\begin{theorem}[Telescoping Surjectivity Propagation; \texttt{surjective\_all\_of\_surjective\_one}]\label{thm:prop}
+Assume $\mathrm{char}(K) = 0$. If $(V, D)$ admits any graded unital bilinear product (possibly non-associative) making $D$ a derivation and $D_0 : V_1 \to V_0$ is surjective, then $D_n : V_{n+1} \to V_n$ is surjective for all $n \ge 0$.
+\end{theorem}
+
+\begin{proof}
+Since $D_0$ is surjective and $e \in V_0$, choose $u \in V_1$ with $D(u) = e$, and define left-associated powers inductively by $u^{[0]} = e$ and $u^{[m+1]} = M(u, u^{[m]}) \in V_{m+1}$. By induction and the Leibniz rule (without needing associativity), $D(u^{[m+1]}) = (m+1) u^{[m]}$. For any $x \in V_n$, define
+\[
+s := \sum_{j=0}^{n} \frac{(-1)^j}{(j+1)!} M(u^{[j+1]}, D^j(x)) \in V_{n+1}.
+\]
+Setting $W_j := \frac{(-1)^j}{j!} M(u^{[j]}, D^j(x))$, the Leibniz rule maps the $j$-th term of $s$ under $D$ to $W_j - W_{j+1}$. The sum telescopes to $W_0 - W_{n+1} = M(e, x) - 0 = x$ (since $D^{n+1}(x) \in V_0$ is annihilated once more by $D$).
+\end{proof}
+
+\begin{theorem}[Explicit Commutative Associative Constructions; \texttt{exists\_comm\_assoc\_of\_not\_surjective\_one}, \texttt{exists\_comm\_assoc\_of\_surjective\_all}]\label{thm:constructions}
+Over an arbitrary field $K$:
+\begin{enumerate}
+  \item If $D_0 : V_1 \to V_0$ is \emph{not} surjective, fix $e_0 \in V_0 \setminus \mathrm{im}(D_0)$ and a linear functional $\varepsilon : V_0 \to K$ vanishing on $\mathrm{im}(D_0)$ with $\varepsilon(e_0) = 1$, extended by $0$ on $V_{\ge 1}$ to $\mathrm{aug} : V \to K$. Setting
+  \[
+  M(x, y) := \mathrm{aug}(x)\,y + \mathrm{aug}(y)\,x - \mathrm{aug}(x)\mathrm{aug}(y)\,e_0
+  \]
+  defines a graded, commutative, associative, unital $K$-algebra structure (with identity $e_0$, vanishing on $V_{\ge 1} \times V_{\ge 1}$) for which $D$ is a derivation.
+  \item If $V_0 \neq \{0\}$ and $D_n : V_{n+1} \to V_n$ is surjective for all $n \ge 0$, fix $e_0 \in V_0 \setminus \{0\}$, a functional $\varepsilon : V_0 \to K$ with $\varepsilon(e_0) = 1$, and linear right inverses $U_n : V_n \to V_{n+1}$ with $D_n \circ U_n = \mathrm{id}_{V_n}$ (constructed in ZFC via Zorn's lemma in our Lean~4 library without external dependencies). Let $\pi = \mathrm{id}_V - UD$ project onto $\ker D$, and equip $V_0$ with the unital commutative associative product $a \star_0 b := \varepsilon(a)b + \varepsilon(b)a - \varepsilon(a)\varepsilon(b)e_0$. Every $x \in V_i$ decomposes uniquely as $x = U^i(c_0(x)) + \sum_{k=1}^i U^{i-k}(c_k(x))$ where $c_0(x) = D^i(x) \in V_0$ and $c_k(x) = \pi(D^{i-k}(x)) \in V_k \cap \ker D$. On homogeneous $a \in V_i, b \in V_j$, define
+  \begin{align*}
+  M(a, b) =\;& \binom{i+j}{i} U^{i+j}(c_0(a) \star_0 c_0(b)) \\
+  &+ \sum_{l=1}^{j} \binom{i+j-l}{i}\,\varepsilon(c_0(a))\,U^{i+j-l}(c_l(b))
+   + \sum_{k=1}^{i} \binom{i+j-k}{j}\,\varepsilon(c_0(b))\,U^{i+j-k}(c_k(a)).
+  \end{align*}
+  Because all binomial coefficients are integers, $M$ is well-defined in \emph{every} characteristic. Associativity reduces to multinomial identities and $\varepsilon(a \star_0 b) = \varepsilon(a)\varepsilon(b)$, while the derivation property reduces to Pascal's identity $\binom{m+n+2}{m+1} = \binom{m+n+1}{m} + \binom{m+n+1}{m+1}$. Moreover, $u := U_0(e_0)$ satisfies Fomin's commutation relation $D(u \cdot x) - u \cdot D(x) = x$ (\texttt{fomin\_weyl\_relation}).
+\end{enumerate}
+\end{theorem}
+
+Combining Theorems~\ref{thm:prop} and~\ref{thm:constructions} yields our main classification theorem:
+
+\begin{theorem}[Complete Characteristic-$0$ Classification; \texttt{main\_classification\_charZero}]
+Let $K$ be a field with $\mathrm{char}(K) = 0$ and $V = \bigoplus_{n \ge 0} V_n$ a graded $K$-vector space with $V_0 \neq \{0\}$ and degree-$-1$ operator $D$. The following four statements are equivalent:
+\begin{enumerate}
+  \item $V$ admits a commutative, associative, unital graded $K$-algebra structure making $D$ a derivation;
+  \item $V$ admits an associative, unital graded $K$-algebra structure making $D$ a derivation;
+  \item $V$ admits some graded unital bilinear product making $D$ a derivation;
+  \item Either $D_0 : V_1 \to V_0$ is not surjective, or $D_n : V_{n+1} \to V_n$ is surjective for all $n \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+Finally, theorem \texttt{char\_two\_separation} (instantiated concretely on $\mathbb{F}_2$ in \texttt{gf2\_example}) proves that when $2 = 0$ in $K$, the truncated space of Theorem~\ref{thm:counterexample} \emph{does} admit the commutative, associative, unital graded algebra $K[x]/(x^2)$ with derivation $D(x) = 1$, $D(1) = 0$.
+
+\section{Formal Verification}
+
+All constructions and proofs—including self-contained vector space, linear map, finite support direct sum, Zorn's lemma, and Hahn--Banach/linear right-inverse infrastructure—are formalized in \texttt{GradedDerivationAlgebra.lean} (3,514 lines, Lean~\texttt{v4.36.0}, zero external imports, zero \texttt{sorry}, only axioms \texttt{[propext, Classical.choice, Quot.sound]}), supplemented by exact rational and $\mathbb{F}_2$ checks in \texttt{verify\_problem45.py}.
+
+\begin{thebibliography}{9}
+\bibitem{Worley2026}
+D.~R.~Worley,
+``On the combinatorics of tableaux---A notebook of open problems,''
+\texttt{arXiv:2509.25446v3}, April 2026, Problem~45.
+
+\bibitem{Fomin1994}
+S.~Fomin,
+``Duality of graded graphs,''
+\emph{Journal of Algebraic Combinatorics}, vol.~3, pp.~357--404, 1994.
+\end{thebibliography}
+
+\end{document}

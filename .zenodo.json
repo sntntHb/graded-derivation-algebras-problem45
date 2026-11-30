@@ -1,0 +1,29 @@
+{
+  "title": "Graded Associative Algebras for a Degree-(-1) Derivation: Complete Classification and Resolution of Problem 45 in Lean 4",
+  "upload_type": "software",
+  "access_right": "open",
+  "description": "Resolves Problem 45 of Dale R. Worley's notebook 'On the combinatorics of tableaux -- A notebook of open problems' (arXiv:2509.25446v3, originally attributed to S. Fomin 1994, sec. 2.3). We show the answer is NO in general (explicit 2-dimensional truncated counterexample whenever 2 != 0 in the base field K) and establish a complete necessary-and-sufficient classification in characteristic 0: when V_0 != {0}, a graded unital (equivalently associative, equivalently commutative and associative) algebra structure with derivation D exists if and only if D_0 : V_1 -> V_0 is not surjective or D_n : V_{n+1} -> V_n is surjective for every n >= 0. Over characteristic 2, K[x]/(x^2) gives a positive instance on the truncated space. All main theorems are formalized without sorry in pure Lean 4.36.0 core (GradedDerivationAlgebra.lean, 3,514 lines, zero external imports, standard axioms [propext, Classical.choice, Quot.sound] only) and verified via exact Python rational/GF(2) scripts.",
+  "creators": [
+    {
+      "name": "sntntHb"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "graded algebra",
+    "derivation",
+    "dual graded graphs",
+    "divided power algebra",
+    "Fomin",
+    "Worley Problem 45",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2509.25446v3",
+      "relation": "references",
+      "scheme": "arxiv"
+    }
+  ]
+}
