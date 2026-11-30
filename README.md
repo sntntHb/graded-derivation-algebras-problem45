@@ -1,5 +1,6 @@
 # Graded Associative Algebras for a Degree-`-1` Derivation (`ARXM-30092`, Problem 45)
 
+[![Verify Lean 4 Proof & Exact-Arithmetic Verifier](https://github.com/sntntHb/graded-derivation-algebras-problem45/actions/workflows/verify.yml/badge.svg)](https://github.com/sntntHb/graded-derivation-algebras-problem45/actions/workflows/verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24692284.svg)](https://doi.org/10.5281/zenodo.24692284)
 
 - **Zenodo Archive (v1.0.0):** [https://doi.org/10.5281/zenodo.24692284](https://doi.org/10.5281/zenodo.24692284) ([Record 24692284](https://zenodo.org/records/24692284))
